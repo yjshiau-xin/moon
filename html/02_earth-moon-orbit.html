@@ -50,8 +50,8 @@
   /* 上方工具列：左邊導覽，右上角小測驗 */
   .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;
     padding:8px 20px;background:rgba(10,15,36,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-  nav.top{display:flex;gap:8px;flex-wrap:wrap}
-  nav.top a{color:var(--muted);text-decoration:none;padding:4px 14px;border-radius:999px;border:1px solid var(--line);font-size:15px}
+  nav.top{display:flex;gap:6px;flex-wrap:wrap}
+  nav.top a{color:var(--muted);text-decoration:none;padding:4px 11px;border-radius:999px;border:1px solid var(--line);font-size:14.5px;white-space:nowrap}
   nav.top a[aria-current]{color:#0a0f24;background:var(--moon);border-color:transparent;font-weight:700}
   .top-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
   .top-ctrl{display:flex;align-items:center;gap:8px}
@@ -320,6 +320,15 @@
   .hoop-note b{color:var(--sun)}
   #hoop .panel-head{align-items:center;margin-bottom:8px}
   #hoop + section{margin-top:18px}
+  #leap{margin-top:18px}
+  .leap-grid{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:20px;align-items:start}
+  .leap-fig{background:#040818;border:1px solid var(--line);border-radius:16px;padding:10px}
+  .leap-fig canvas{display:block;width:100%;height:auto;border-radius:10px}
+  .leap-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .leap-btns .btn.on{border-color:var(--sun);background:rgba(255,209,102,.18);color:var(--sun);font-weight:700}
+  .leap-cards{display:grid;gap:10px}
+  .leap-cards .card h3{margin:0 0 6px}
+  @media (max-width:1020px){.leap-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -327,10 +336,12 @@
   <nav class="top">
     <a href="../index.html" title="回首頁" aria-label="回首頁">🏠</a>
     <a href="01_moon-phases.html">🌙 月亮</a>
+    <a href="tides.html">🌊 潮汐</a>
     <a href="02_earth-moon-orbit.html" aria-current="page">🌍 地球公轉</a>
     <a href="03_eclipses.html">📅 未來20年日食月食</a>
     <a href="total-eclipses.html">🌘 日全食月全食</a>
     <a href="04_planets.html">🪐 八大行星</a>
+    <a href="gravity.html">🚀 重力與太空</a>
     <a href="05_pluto.html">🧊 冥王星</a>
     <a href="06_milky-way.html">🌌 銀河系</a>
     <a href="07_universe.html">🌠 宇宙</a>
@@ -517,6 +528,36 @@
         <h3>地球自轉軸斜 23.4° 與食季提早 19 天</h3>
         <p>地球自轉軸永遠指向<em>北極星（畫面左上方）</em>：<em>6 月夏至</em>北極朝向太陽（北半球夏天），<em>12 月冬至</em>北極背對太陽（北半球冬天）。</p>
         <p>同時，月道面的「交點線」受太陽引力影響，會以 <em>18.6 年一圈</em>慢慢順時針退行，所以地球每隔約 <em>173.3 天</em>就會遇上一次食季，每年食季都會比前一年<em>提早約 19 天</em>！想看交點線 18.6 年轉一圈的樣子，可以到「<a href="03_eclipses.html" style="color:var(--sun)">📅 未來20年日食月食</a>」按「播放 18.6 年轉一圈」。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="leap">
+    <h2>④ 為什麼每 4 年有一次「閏年（2 月 29 日）」？</h2>
+    <div class="leap-grid">
+      <div class="leap-fig">
+        <canvas id="leapCanvas" width="620" height="350" aria-label="地球繞太陽一圈 365.2422 天，累積四年差將近一天並補上 2 月 29 日的放大示意圖"></canvas>
+        <div class="leap-btns">
+          <button class="btn primary" id="leapPlay">▶ 跑完 4 年看看</button>
+          <button class="btn on" data-ly="1">第 1 年（365天）</button>
+          <button class="btn" data-ly="2">第 2 年（730天）</button>
+          <button class="btn" data-ly="3">第 3 年（1095天）</button>
+          <button class="btn" data-ly="4">第 4 年沒補（差快1天）</button>
+          <button class="btn" data-ly="5">✨ 補上 2/29（對齊！）</button>
+        </div>
+        <p class="hoop-note" style="font-size:14px;margin-top:8px">🔍 真實的 1 天在圓軌道上大約只有 <em>1 度</em>，右半邊放大鏡把「春分起跑線」附近<em>放大約 18 倍</em>，才看得清楚每年差的那一小段喔！</p>
+      </div>
+      <div class="leap-cards">
+        <div class="card">
+          <h3>⏱️ 地球繞一圈，其實多了「快 6 小時」！</h3>
+          <p>我們的日曆平常一年有 <em>365 天</em>，但地球真正繞太陽一整圈回到起跑線，其實要花 <em>365.2422 天</em>——也就是 <em>365 天又 5 小時 49 分鐘</em>（多出將近<em>四分之一天</em>）！</p>
+          <p>每過完 365 天，地球都還差約 6 小時才到終點；累積 <em>4 年</em>就落後了將近<em>一整天</em>！如果一直不管它，幾百年後 7 月就會變成冷颼颼的冬天了。所以每 4 年就在 2 月底多加一天「<em>2 月 29 日</em>」（那一年有 366 天，叫<em>閏年</em>），讓地球把落後的路補齊！</p>
+        </div>
+        <div class="card">
+          <h3>🤓 進階小祕密：百年不閏，四百年又閏！</h3>
+          <p>仔細看：每年多出來的是 <em>0.2422 天</em>，比四分之一天（0.25 天）少了約 <em>11 分鐘</em>！每 4 年加 1 天其實「多補了一點點」，累積 100 年就會多算將近 1 天。</p>
+          <p>所以曆法規定：<em>100 的倍數年不閏</em>（例如 <em>2100 年</em>沒有 2 月 29 日），但<em>400 的倍數年又要閏</em>（所以 <em>2000 年</em>有 2 月 29 日）——這樣算下來，要過三千多年才會差 1 天喔！</p>
+        </div>
       </div>
     </div>
   </section>
@@ -2365,6 +2406,205 @@
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+})();
+</script>
+<script>
+// ==================== ④ 為什麼每 4 年有一次閏年（2 月 29 日） ====================
+(() => {
+  const TAU = Math.PI * 2, DEG = Math.PI / 180;
+  const FONT = '"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
+  const cv = document.querySelector('#leapCanvas');
+  const playBtn = document.querySelector('#leapPlay');
+  const btns = [...document.querySelectorAll('#leap [data-ly]')];
+  const EXACT_YEAR = 365.2422;
+
+  // step: 1..4 代表過完第 1~4 個 365 天；5 代表第 4 年補上 2/29（共 1461 天）
+  const st = { step: 1, animProg: 1, playing: false };
+
+  function fit() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (!cv._bw) { cv._bw = cv.width; cv._bh = cv.height; }
+    const w = cv._bw, h = cv._bh;
+    if (cv.width !== w * dpr || cv.height !== h * dpr) {
+      cv.width = w * dpr; cv.height = h * dpr;
+    }
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function strokeTxt(ctx, txt, x, y, col, font, align = 'center') {
+    ctx.font = font; ctx.textAlign = align; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.lineWidth = 3.5;
+    ctx.strokeStyle = 'rgba(4,8,24,0.92)';
+    ctx.strokeText(txt, x, y);
+    ctx.fillStyle = col;
+    ctx.fillText(txt, x, y);
+  }
+
+  function draw() {
+    const { ctx, w, h } = fit();
+    ctx.clearRect(0, 0, w, h);
+
+    const step = st.step;
+    const calDays = step <= 4 ? step * 365 : 1461;
+    const targetDays = (step <= 4 ? step : 4) * EXACT_YEAR;
+    const diffDays = calDays - targetDays; // 負值＝還沒走到起跑線；正值(+0.031)＝稍微超過一點點
+
+    // 左側：太陽與公轉全圖 (0 ~ 255px)
+    const cx = 128, cy = h * 0.54, R = 88;
+    // 軌道圓
+    ctx.strokeStyle = 'rgba(160,180,255,0.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+
+    // 太陽
+    const sg = ctx.createRadialGradient(cx, cy, 4, cx, cy, 24);
+    sg.addColorStop(0, '#fff7cc'); sg.addColorStop(0.5, '#ffd166'); sg.addColorStop(1, 'rgba(255,160,40,0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(cx, cy, 24, 0, TAU); ctx.fill();
+    strokeTxt(ctx, '太陽', cx, cy + 28, '#ffd166', `bold 12.5px ${FONT}`);
+
+    // 右側春分起跑線 (角度 0)
+    ctx.save();
+    ctx.strokeStyle = '#6ee7b7'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(cx + R - 18, cy); ctx.lineTo(cx + R + 24, cy); ctx.stroke();
+    ctx.restore();
+    strokeTxt(ctx, '🚩 春分起跑線', cx, 24, '#e2e8f0', `bold 13.5px ${FONT}`);
+
+    // 地球在全圖上的位置（角度放大顯示，逆時針為螢幕角度負向，所以落後＝在起跑線順時針下方 +y）
+    const visLagRad = -diffDays * 9 * DEG;
+    const ex = cx + R * Math.cos(visLagRad), ey = cy + R * Math.sin(visLagRad);
+    ctx.fillStyle = '#3b82f6';
+    ctx.beginPath(); ctx.arc(ex, ey, 9, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // 放大鏡虛線框指向右半邊
+    ctx.strokeStyle = 'rgba(255,209,102,0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(cx + R - 16, cy - 22, 32, 54);
+
+    // 右側：起跑線放大 18 倍特寫框 (260 ~ w-12)
+    const bx = 258, by = 14, bw = w - bx - 12, bh = h - 28;
+    ctx.fillStyle = 'rgba(10,17,44,0.92)';
+    ctx.strokeStyle = 'rgba(160,180,255,0.28)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 14); ctx.fill(); ctx.stroke();
+
+    strokeTxt(ctx, '🔍 放大看「春分起跑線」附近的差距', bx + bw / 2, by + 22, '#ffd166', `bold 14px ${FONT}`);
+
+    // 在放大框裡畫一段大圓弧（圓心在左外方，讓軌道在框內呈微彎垂直線）
+    const zR = 460, zCx = bx - 320, zCy = by + bh * 0.42;
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(bx + 2, by + 38, bw - 4, bh - 40, 12); ctx.clip();
+
+    // 軌道弧線
+    ctx.strokeStyle = 'rgba(160,180,255,0.25)';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(zCx, zCy, zR, -0.36, 0.48); ctx.stroke();
+
+    // 起跑線（角度 0，水平線 y = zCy）
+    ctx.save();
+    ctx.strokeStyle = '#6ee7b7'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(bx + 18, zCy); ctx.lineTo(bx + bw - 18, zCy); ctx.stroke();
+    ctx.restore();
+    strokeTxt(ctx, '🚩 春分終點／起跑線', bx + bw - 18, zCy - 14, '#6ee7b7', `bold 13px ${FONT}`, 'right');
+
+    // 每差 1 天對應放大弧角 0.25 rad（約 115 px 弧長，清楚好讀）
+    const radPerDay = 0.25;
+    const earthAng = -diffDays * radPerDay; // 落後時 diffDays < 0 -> earthAng > 0（在起跑線下方，還沒走到！）
+
+    // 畫落後缺口色帶（從 earthAng 到 0）
+    if (diffDays < -0.05) {
+      ctx.strokeStyle = '#ff9ec4';
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.arc(zCx, zCy, zR, 0, earthAng);
+      ctx.stroke();
+    } else {
+      // 補上 2/29 那一天的綠色推進弧（從第4年未補的位置走到對齊）
+      const prevAng = (4 * EXACT_YEAR - 1460) * radPerDay;
+      ctx.strokeStyle = 'rgba(110,231,183,0.75)';
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.arc(zCx, zCy, zR, earthAng, prevAng);
+      ctx.stroke();
+    }
+
+    // 畫前幾年刻度小點
+    for (let y = 1; y <= 4; y++) {
+      const dLag = y * EXACT_YEAR - y * 365;
+      const a = dLag * radPerDay;
+      const px = zCx + zR * Math.cos(a), py = zCy + zR * Math.sin(a);
+      ctx.fillStyle = 'rgba(255,158,196,0.55)';
+      ctx.beginPath(); ctx.arc(px, py, 4, 0, TAU); ctx.fill();
+      strokeTxt(ctx, `第${y}年365天`, px - 14, py, 'rgba(170,179,220,0.8)', `11.5px ${FONT}`, 'right');
+    }
+
+    // 地球大圖示
+    const zEx = zCx + zR * Math.cos(earthAng), zEy = zCy + zR * Math.sin(earthAng);
+    ctx.fillStyle = '#3b82f6';
+    ctx.beginPath(); ctx.arc(zEx, zEy, 13, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#48bb78';
+    ctx.beginPath(); ctx.arc(zEx - 3, zEy - 2, 5, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(zEx, zEy, 13, 0, TAU);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+
+    // 往上逆時針公轉方向提示箭頭
+    strokeTxt(ctx, '⬆️ 地球往前跑方向', bx + 20, by + 56, '#aab3dc', `12px ${FONT}`, 'left');
+
+    // 狀態說明文字框
+    let msg1 = '', msg2 = '', col = '#ff9ec4';
+    if (step <= 4) {
+      const hrs = Math.round(Math.abs(diffDays) * 24 * 10) / 10;
+      msg1 = `過了 ${step} 個 365 天（共 ${calDays} 天）`;
+      msg2 = `還差 ${Math.abs(diffDays).toFixed(2)} 天（約 ${hrs} 小時）才到終點！`;
+    } else {
+      col = '#6ee7b7';
+      msg1 = '✨ 第 4 年加上「2 月 29 日」（共 1461 天）！';
+      msg2 = '多跑這 1 天補齊缺口，重新對準春分！（只超前約 45 分鐘）';
+    }
+    ctx.fillStyle = 'rgba(4,8,24,0.86)';
+    ctx.beginPath(); ctx.roundRect(bx + 12, by + bh - 58, bw - 24, 48, 10); ctx.fill();
+    strokeTxt(ctx, msg1, bx + bw / 2, by + bh - 43, '#fff', `bold 13.5px ${FONT}`);
+    strokeTxt(ctx, msg2, bx + bw / 2, by + bh - 22, col, `12.5px ${FONT}`);
+
+    ctx.restore();
+  }
+
+  function setStep(s) {
+    st.step = s;
+    btns.forEach(b => b.classList.toggle('on', +b.dataset.ly === s));
+    draw();
+  }
+
+  btns.forEach(b => b.addEventListener('click', () => {
+    st.playing = false; clearInterval(st.timer);
+    playBtn.textContent = '▶ 跑完 4 年看看';
+    setStep(+b.dataset.ly);
+  }));
+
+  playBtn.addEventListener('click', () => {
+    if (st.playing) {
+      st.playing = false; clearInterval(st.timer);
+      playBtn.textContent = '▶ 跑完 4 年看看';
+      return;
+    }
+    st.playing = true;
+    playBtn.textContent = '⏸ 暫停';
+    setStep(1);
+    st.timer = setInterval(() => {
+      if (st.step < 5) {
+        setStep(st.step + 1);
+      } else {
+        st.playing = false; clearInterval(st.timer);
+        playBtn.textContent = '↺ 再跑一次';
+      }
+    }, 1300);
+  });
+
+  draw();
+  window.__leap = { st, setStep, draw };
 })();
 </script>
 </body>
