@@ -70,16 +70,32 @@
   /* 銀河中心 */
   .bh-grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:18px;align-items:start}
   .bh-box{height:360px}
-  .planes-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;align-items:start}
-  .planes-box{aspect-ratio:1.35/1}
-  .planes-grid .card + .card{margin-top:10px}
+  /* 黃道面和銀河面新版互動樣式 */
+  #planes .seg-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center;justify-content:space-between}
+  #planes .seg-bar h2{margin:0}
+  #planes .seg-group{display:inline-flex;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
+  #planes .seg-group button{border:0;background:transparent;color:var(--muted);padding:5px 13px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+  #planes .seg-group button.on{background:var(--sun);color:#1d1a0b;font-weight:700}
+  #planes .planes-grid{display:grid;grid-template-columns:minmax(0,740px) minmax(0,1fr);gap:20px;align-items:start}
+  #planes .fig{background:#03050d;border:1px solid var(--line);border-radius:16px;padding:10px}
+  #planesCv{display:block;width:100%;height:auto;border-radius:10px;touch-action:none;cursor:grab}
+  #planesCv:active{cursor:grabbing}
+  #planes .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:14.5px;color:var(--muted)}
+  #planes .row label{display:flex;gap:6px;align-items:center;cursor:pointer}
+  #planes .btn{padding:6px 12px;font-size:14.5px}
+  #planes .btn.on{border-color:var(--sun);background:rgba(255,209,102,.2);color:var(--sun);font-weight:700}
+  #planes .live-tip{background:rgba(255,209,102,.10);border:1.5px solid rgba(255,209,102,.55);border-radius:16px;padding:12px 15px;margin-bottom:12px}
+  #planes .live-tip h3{margin:0 0 4px;font-size:17px}
+  #planes .live-tip p{margin:0;font-size:15px}
+  #planes .card p{margin:0;font-size:15.5px}
+  #planes .planes-grid .card + .card{margin-top:10px}
   .name-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
   .name-cards .card + .card{margin-top:0}
   .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   footer{text-align:center;color:var(--muted);font-size:14px;margin-top:22px}
 
   @media (max-width:1100px){
-    .gal-grid,.bh-grid,.planes-grid{grid-template-columns:1fr}
+    .gal-grid,.bh-grid,#planes .planes-grid{grid-template-columns:1fr}
     .sky-box{aspect-ratio:1.6/1}
     .gal-box{height:520px}
   }
@@ -191,40 +207,63 @@
 
   <!-- 黃道面和銀河面 -->
   <section class="panel" id="planes">
-    <h2>🔄 黃道面和銀河面：兩個斜斜交叉的大平面</h2>
+    <div class="seg-bar">
+      <h2>🔄 黃道面和銀河面：兩個斜斜交叉的大平面</h2>
+      <div class="seg-group" id="planeScaleGroup">
+        <button data-scale="near" class="on">🔍 近看交叉：看 60° 斜交與夏／冬銀河</button>
+        <button data-scale="far">🌌 全景位置：放回整個銀河系看</button>
+      </div>
+    </div>
+
     <div class="planes-grid">
-      <div>
-        <div class="ctrl">
-          <button class="btn primary" id="pPlay">⏸ 暫停旋轉</button>
-          <div class="seg" id="pSpeed" aria-label="旋轉速度">
-            <button data-v="4">慢</button>
-            <button data-v="14" class="active">正常</button>
+      <div class="fig">
+        <canvas id="planesCv" width="720" height="490" aria-label="黃道面與銀河面 3D 互動圖：支援滑鼠或觸控拖曳旋轉、切換近看交叉或銀河全景、以及比較夏天與冬天的夜晚銀河視線"></canvas>
+
+        <div class="row">
+          <span>🎥 快速視角：</span>
+          <button class="btn on" data-view="28,24">🎬 立體斜視</button>
+          <button class="btn" data-view="-6.38,2">📐 側面看 60° 夾角</button>
+          <button class="btn" data-view="0,89">🦅 從銀河北看（銀河 ↻）</button>
+          <button class="btn" data-view="83.62,29.81">🧭 從太陽系北看（行星 ↺）</button>
+        </div>
+
+        <div class="row" style="justify-content:space-between">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center" id="seasonGroup">
+            <span>🌍 地球季節：</span>
+            <button class="btn on" data-season="orbit">🔄 行星公轉</button>
+            <button class="btn" data-season="summer">☀️ 6 月夏天（晚上看銀心）</button>
+            <button class="btn" data-season="winter">❄️ 12 月冬天（銀心在白天）</button>
           </div>
-          <div class="view-row">
-            <span>觀看角度：側面</span>
-            <input type="range" id="pView" min="0" max="90" step="1" value="22" aria-label="觀看角度，從側面到從銀河系北邊往下看">
-            <span>從銀河系北邊往下看</span>
+          <div style="display:flex;gap:10px;align-items:center">
+            <button class="btn primary" id="pPlay">⏸ 暫停動畫</button>
+            <label><input type="checkbox" id="pSpin"> 🔄 鏡頭慢轉</label>
           </div>
         </div>
-        <div class="cvbox planes-box"><canvas id="planesCanvas" aria-label="黃道面和銀河面交叉的立體圖，會自動旋轉"></canvas></div>
-        <p class="cap">示意圖：藍色大盤面是銀河系（銀河面），太陽在獵戶臂上，離銀河中心大約 2 萬 6 千光年。黃色小盤面是行星繞太陽的平面（黃道面），真實的太陽系小到根本畫不出來，這裡<em>放大了大約一千萬倍</em>（黃道面的半徑畫成約 8 千光年；太陽系的半徑到古柏帶外緣只有大約 50 天文單位）。圖繞著銀河中心轉。</p>
+
+        <p class="cap">🖱️ 直接在黑底畫面上<b>按住滑鼠或手指拖曳</b>就能 360° 轉動視角（也能從下方仰看！）！近看模式放大太陽系黃道面，方便觀察 60° 交叉與夏冬夜晚視線；全景模式裡太陽系實際小到畫不出來，這裡放大約一千萬倍示意。</p>
       </div>
+
       <div>
+        <div class="live-tip" id="liveTip" aria-live="polite">
+          <h3>👀 現在看到什麼？</h3>
+          <p id="liveTipTxt">藍色大平面是「銀河面」，黃色斜斜插過去的圓盤是「黃道面」。試著點「📐 側面看 60° 夾角」或直接拖曳畫面看看！</p>
+        </div>
+
         <div class="card">
           <h3>📐 兩個平面斜了大約 60 度</h3>
           <p>八大行星都在<em>黃道面</em>上繞太陽；銀河系的星星大多在<em>銀河面</em>上繞銀河中心。這兩個平面不是平行的，「太陽系的北邊」和「銀河系的北邊」差了大約 <em>60 度</em>。</p>
         </div>
         <div class="card">
           <h3>🔁 一個順時針、一個逆時針</h3>
-          <p>從<em>銀河系的北邊</em>看，銀河系是順時針轉；從<em>太陽系的北邊</em>看，行星繞太陽是逆時針轉。看看圖上的藍色和黃色箭頭！因為兩個北邊不是同一個方向，所以不能說它們在同一個平面上剛好反著轉。</p>
+          <p>點上方「🦅 從銀河北看」會看到銀河系是<em>順時針</em>轉；點「🧭 從太陽系北看」會看到行星繞太陽是<em>逆時針</em>轉。因為兩個北邊不是同一個方向，所以不能說它們在同一個平面上反著轉。</p>
         </div>
         <div class="card">
           <h3>🎯 交叉線指向銀河中心</h3>
-          <p>兩個平面的交叉線（白色虛線），一頭幾乎就指向<em>人馬座的銀河中心</em>（只差 6 度多），另一頭指向<em>金牛座和雙子座</em>交界附近。所以每年 <em>12 月 18 日</em>前後，從地球看，太陽剛好跑到銀河中心的方向；<em>6 月 18 日</em>前後跑到反方向。</p>
+          <p>兩個平面的交叉線（白色虛線），一頭幾乎就指向<em>人馬座的銀河中心</em>（只差 6 度多），另一頭指向<em>金牛座和雙子座</em>交界附近。每年 <em>12 月 18 日</em>前後太陽跑到銀河中心方向；<em>6 月 18 日</em>前後跑到反方向。</p>
         </div>
         <div class="card">
           <h3>🌌 所以夏天晚上看得到銀河中心</h3>
-          <p>夏天時，太陽在銀河中心的反方向，到了晚上，銀河中心就在我們頭上的天空裡，所以夏天的銀河最亮最寬。冬天時，太陽擋在銀河中心前面，白天才在天上，晚上就看不到了。</p>
+          <p>點「☀️ 6 月夏天」看看地球夜側的視線！夏天時太陽在銀河中心反方向，到了晚上<em>銀河中心就在頭頂天空</em>，所以夏天的銀河最亮最寬；點「❄️ 12 月冬天」，太陽擋在前面，白天才在天上，晚上就只看得到淡淡的銀河外緣。</p>
         </div>
       </div>
     </div>
@@ -832,126 +871,561 @@
   window.addEventListener('resize', () => { sky.dirty = true; });
 
   // =====================================================================
-  // 黃道面和銀河面（3D、會自動旋轉、繞著銀河中心轉）
+  // 黃道面和銀河面（3D 互動、支援直接拖曳、近看交叉／銀河全景與夏冬視線）
   // 跟上面的銀河圖用同一套座標（kpc）：銀河中心在原點、太陽在 (0, −8.2, 0) 的獵戶臂上、z 指向銀河系的北邊。
-  // 黃道北極在銀道座標 l = 96.38°、b = 29.81°；換到這套座標：銀道的「往銀河中心」＝ +y、「銀經 90°」＝ −x。
-  // 兩個北邊夾 60.19°；交叉線一頭在銀經 6.4°（從太陽看，離銀河中心只差 6 度多）。
-  // 黃道面畫成半徑 2.5 kpc（約 8 千光年），太陽系到古柏帶外緣約 50 天文單位，等於放大了大約一千萬倍。
+  // 黃道北極在銀道座標 l = 96.38°、b = 29.81°；兩個北邊夾 60.19°；交叉線一頭在銀經 6.4°。
   // =====================================================================
-  const pl = { cv: $('#planesCanvas'), az: 20 * DEG, el: 22 * DEG, play: true, speed: 14 };
-  watch(pl.cv);
-  $('#pPlay').addEventListener('click', () => { pl.play = !pl.play; $('#pPlay').textContent = pl.play ? '⏸ 暫停旋轉' : '▶ 開始旋轉'; });
-  $('#pView').addEventListener('input', e => { pl.el = +e.target.value * DEG; });
-  pl.speed = segInit('#pSpeed', v => { pl.speed = v; });
-  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  const norm = v => { const n = Math.hypot(...v); return v.map(c => c / n); };
-  const g2m = ([x, y, z]) => [-y, x, z];   // 銀道座標（x 往銀河中心、y 往銀經 90°）→ 銀河圖的座標
-  const NEP_G = (() => { const l = 96.38 * DEG, b = 29.81 * DEG; return [Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)]; })();
-  let E1_G = norm(cross([0, 0, 1], NEP_G)); if (E1_G[0] < 0) E1_G = E1_G.map(c => -c);   // 交叉線：取指向銀河中心那一頭
-  const NEP = g2m(NEP_G), E1 = g2m(E1_G), E2 = cross(NEP, E1);                          // E1 × E2 ＝ 黃道北極
-  const SUNP = [0, -SUN_R, 0], ECL_R = 2.5;
-  const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
-  const onEcl = (r, t) => add(add(SUNP, E1, r * Math.cos(t)), E2, r * Math.sin(t));
-  const onGal = (r, t) => [r * Math.cos(t), r * Math.sin(t), 0];
-  function drawPlanes(dt) {
-    // 整張圖繞著銀河中心「順時針」轉（從銀河系北邊看，銀河系是順時針轉）；行星在黃道面上逆時針繞太陽
-    if (pl.play) { pl.az -= dt * pl.speed * DEG; pl.tt = (pl.tt || 0) + dt; }
-    const { ctx, W, H } = fit(pl.cv);
-    const cx = W / 2, cy = H / 2 + H * 0.06, s = Math.min(W * 0.46, H * 0.62) / 16;
-    const ca = Math.cos(pl.az), sa = Math.sin(pl.az), se = Math.sin(pl.el), ce = Math.cos(pl.el);
-    const P = ([x, y, z]) => { const X = x * ca - y * sa, Y = x * sa + y * ca; return [cx + s * X, cy - s * (Y * se + z * ce)]; };
-    const poly = (pts, fill, stroke, lw = 1, dash) => {
-      ctx.beginPath(); pts.forEach((q, k) => { const [x, y] = P(q); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-      if (fill) { ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
-      if (stroke) { ctx.setLineDash(dash || []); ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); ctx.setLineDash([]); }
-    };
-    ctx.fillStyle = '#03050d'; ctx.fillRect(0, 0, W, H);
-    // 黃道面切成小扇形：在銀河面下面的那一半先畫（從上面看會被銀河面擋住），上面那一半最後畫
-    const N = 72, below = [], above = [];
-    for (let k = 0; k < N; k++) {
-      const t0 = k / N * TAU, t1 = (k + 1) / N * TAU, tri = [SUNP, onEcl(ECL_R, t0), onEcl(ECL_R, t1)];
-      ((tri[1][2] + tri[2][2]) / 2 < 0 ? below : above).push(tri);
-    }
-    for (const t of below) poly(t, 'rgba(255,209,102,0.16)');
-    // 黃道面上的三顆行星：角度變大＝從太陽系北邊看逆時針
-    const PLN = [[0.32, 3, '#e8743f'], [0.55, 5.5, '#5aa9f0'], [0.85, 10, '#dcb88c']].map(([k, per, col]) => ({ q: onEcl(ECL_R * k, 0.7 + TAU * (pl.tt || 0) / per), col }));
-    const dot = (q, col, a) => { const [x, y] = P(q); ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fill(); ctx.globalAlpha = 1; };
-    for (const pt of PLN) if (pt.q[2] < 0) dot(pt.q, pt.col, 0.45);   // 在銀河面下面的先畫（從上面看比較淡）
-    // 銀河面：大盤面、核球的光、旋臂
-    const disk = []; for (let k = 0; k <= 120; k++) disk.push(onGal(16, k / 120 * TAU));
-    poly(disk, 'rgba(70,100,200,0.20)', 'rgba(150,180,255,0.6)', 1.4);
-    const [gx, gy] = P([0, 0, 0]);
-    const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, s * 4.5);
-    gr.addColorStop(0, 'rgba(255,225,170,0.75)'); gr.addColorStop(0.4, 'rgba(255,200,130,0.25)'); gr.addColorStop(1, 'rgba(255,200,130,0)');
-    ctx.save(); ctx.translate(gx, gy); ctx.scale(1, Math.max(0.12, se)); ctx.translate(-gx, -gy); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(gx, gy, s * 4.5, 0, TAU); ctx.fill(); ctx.restore();
-    for (const arm of ARMS) {
-      const pts = []; for (let r = 2.8; r <= 15.5; r *= 1.03) { const th = SUN_TH + Math.log(r / arm.R) / PITCH; pts.push(onGal(r, th)); }
-      poly(pts, null, 'rgba(170,195,255,0.18)', 7); poly(pts, null, 'rgba(200,215,255,0.55)', 1.6);
-    }
-    const spur = []; for (let k = 0; k <= 20; k++) { const th = SUN_TH - 0.3 + 0.6 * k / 20; spur.push(onGal(8.25 * Math.exp(Math.tan(14 * DEG) * (th - SUN_TH)), th)); }
-    poly(spur, null, 'rgba(255,209,102,0.25)', 7); poly(spur, null, 'rgba(255,220,150,0.8)', 1.8);
-    // 銀河系的轉動方向（從銀河系北邊看順時針）：外圈的箭頭
-    const arrowArc = (f, r, t0, t1, color, w = 3, head = 11) => {
-      const pts = []; for (let k = 0; k <= 30; k++) pts.push(f(r, t0 + (t1 - t0) * k / 30));
-      poly(pts, null, color, w);
-      const [x1, y1] = P(f(r, t1)), [x0, y0] = P(f(r, t1 - (t1 - t0) * 0.06)), a = Math.atan2(y1 - y0, x1 - x0);
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - head * Math.cos(a - 0.45), y1 - head * Math.sin(a - 0.45)); ctx.lineTo(x1 - head * Math.cos(a + 0.45), y1 - head * Math.sin(a + 0.45)); ctx.closePath(); ctx.fillStyle = color; ctx.fill();
-    };
-    arrowArc(onGal, 14.2, 150 * DEG, 100 * DEG, '#8fb0ff');
-    // 從太陽往銀河中心的細線
-    poly([SUNP, [0, -0.6, 0]], null, 'rgba(255,255,255,0.35)', 1, [2, 4]);
-    // 黃道面在銀河面上面的那一半、圈圈、行星的轉動方向（從太陽系北邊看逆時針）
-    for (const t of above) poly(t, 'rgba(255,209,102,0.30)');
-    const eRing = []; for (let k = 0; k <= 72; k++) eRing.push(onEcl(ECL_R, k / 72 * TAU));
-    poly(eRing, null, 'rgba(255,209,102,0.9)', 1.6);
-    arrowArc(onEcl, ECL_R * 0.72, 120 * DEG, 200 * DEG, '#ffd166', 2.6, 9);
-    for (const k of [0.32, 0.55, 0.85]) { const rr = []; for (let m = 0; m <= 48; m++) rr.push(onEcl(ECL_R * k, m / 48 * TAU)); poly(rr, null, 'rgba(255,209,102,0.25)', 1); }
-    for (const pt of PLN) if (pt.q[2] >= 0) dot(pt.q, pt.col, 1);
-    // 交叉線（白色虛線，穿過太陽）
-    const na = add(SUNP, E1, ECL_R * 1.5), nb = add(SUNP, E1, -ECL_R * 1.5);
-    poly([nb, na], null, 'rgba(255,255,255,0.9)', 1.6, [6, 5]);
-    // 兩個北邊（從太陽出發）和夾角
-    const arrow = (v, len, color) => {
-      const [x0, y0] = P(SUNP), [x1, y1] = P(add(SUNP, v, len)), a = Math.atan2(y1 - y0, x1 - x0);
-      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.strokeStyle = color; ctx.lineWidth = 2.4; ctx.stroke();
-      if (Math.hypot(x1 - x0, y1 - y0) > 8) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - 11 * Math.cos(a - 0.4), y1 - 11 * Math.sin(a - 0.4)); ctx.lineTo(x1 - 11 * Math.cos(a + 0.4), y1 - 11 * Math.sin(a + 0.4)); ctx.closePath(); ctx.fillStyle = color; ctx.fill(); }
-      return [x1, y1];
-    };
-    const ng = arrow([0, 0, 1], 5, '#8fb0ff'), ne = arrow(NEP, 5, '#ffd166');
-    const arcPts = []; for (let k = 0; k <= 30; k++) { const f = k / 30; arcPts.push(add(SUNP, norm([NEP[0] * f, NEP[1] * f, 1 - f + NEP[2] * f]), 1.8)); }
-    poly(arcPts, null, '#ffffff', 1.4);
-    const mid = P(add(SUNP, norm([NEP[0], NEP[1], 1 + NEP[2]]), 2.6));
-    // 太陽
-    const [sx, sy] = P(SUNP);
-    ctx.beginPath(); ctx.arc(sx, sy, 5, 0, TAU); ctx.fillStyle = '#ffd166'; ctx.fill();
-    ctx.beginPath(); ctx.arc(gx, gy, 3, 0, TAU); ctx.fillStyle = '#ffffff'; ctx.fill();
+  const PL = (() => {
+    const FONT = '"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
+    const cv = $('#planesCv');
+    watch(cv);
 
-    // ---------- 名字：依重要性一個一個放，後放的要避開先放的；擠不下的次要名字就不畫 ----------
-    const boxes = [[sx - 7, sy - 7, sx + 7, sy + 7], [gx - 5, gy - 5, gx + 5, gy + 5]];
-    const free = b => b[0] > 2 && b[2] < W - 2 && b[1] > 2 && b[3] < H - 2 && !boxes.some(o => b[0] < o[2] && o[0] < b[2] && b[1] < o[3] && o[1] < b[3]);
-    const place = (t, sz, color, cands, must) => {
-      ctx.font = `700 ${sz}px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;
-      const w = ctx.measureText(t).width, box = ([x, y]) => [x - w / 2 - 2, y - sz / 2 - 1, x + w / 2 + 2, y + sz / 2 + 1];
-      let c = cands.find(q => free(box(q)));
-      if (!c && must) c = cands.find(q => { const b = box(q); return b[0] > 2 && b[2] < W - 2 && b[1] > 2 && b[3] < H - 2; }) || cands[0];
-      if (!c) return;
-      boxes.push(box(c)); label(ctx, t, c[0], c[1], color, sz);
+    function fitCv(c) {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (!c._bw) { c._bw = +c.getAttribute('width'); c._bh = +c.getAttribute('height'); }
+      const w = c._bw, h = c._bh;
+      if (c.width !== w * dpr || c.height !== h * dpr) { c.width = w * dpr; c.height = h * dpr; }
+      const ctx = c.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function strokeTxt(ctx, txt, x, y, col, font, align = 'center') {
+      ctx.font = font; ctx.textAlign = align; ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round'; ctx.lineWidth = 3.8;
+      ctx.strokeStyle = 'rgba(3,6,19,0.94)';
+      ctx.strokeText(txt, x, y);
+      ctx.fillStyle = col;
+      ctx.fillText(txt, x, y);
+    }
+
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const norm = v => { const n = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / n, v[1] / n, v[2] / n]; };
+    const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+    const g2m = ([x, y, z]) => [-y, x, z];
+
+    const NEP_G = (() => {
+      const l = 96.38 * DEG, b = 29.81 * DEG;
+      return [Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)];
+    })();
+    let E1_G = norm(cross([0, 0, 1], NEP_G));
+    if (E1_G[0] < 0) E1_G = [-E1_G[0], -E1_G[1], -E1_G[2]];
+    const NEP = g2m(NEP_G);
+    const E1 = g2m(E1_G);
+    const E2 = cross(NEP, E1);
+    const SUNP = [0, -SUN_R, 0];
+
+    const onEcl = (r, t) => add(add(SUNP, E1, r * Math.cos(t)), E2, r * Math.sin(t));
+    const onGal = (r, t) => [r * Math.cos(t), r * Math.sin(t), 0];
+
+    const st = {
+      scaleMode: 'near',
+      season: 'orbit',
+      az: 28 * DEG,
+      el: 24 * DEG,
+      targetAz: 28 * DEG,
+      targetEl: 24 * DEG,
+      camCx: SUNP[0],
+      camCy: SUNP[1],
+      targetCx: SUNP[0],
+      targetCy: SUNP[1],
+      zoom: 1.0,
+      targetZoom: 1.0,
+      play: true,
+      spin: false,
+      tt: 0,
+      dragging: false,
+      lastX: 0,
+      lastY: 0
     };
-    const ring8 = (x, y, d) => [[x, y - d], [x, y + d], [x + d * 2.2, y], [x - d * 2.2, y], [x + d * 1.6, y - d], [x - d * 1.6, y - d], [x + d * 1.6, y + d], [x - d * 1.6, y + d]];
-    const around = (x, y, d) => [...ring8(x, y, d), ...ring8(x, y, d * 2), ...ring8(x, y, d * 3)];   // 一圈一圈往外找
-    const small = W < 560;
-    const toYou = q => Math.hypot(q[0] - sx, q[1] - sy) < 24 ? '（朝著你）' : '';
-    place('☀️ 太陽系', 12, '#ffd166', around(sx, sy, 16), true);   // 放大倍數寫在圖下的說明，圖上保持簡潔
-    place('銀河中心', 13, '#ffffff', around(gx, gy, 14), true);
-    place((small ? '銀河北' : '銀河系的北邊') + toYou(ng), 13, '#a9c2ff', around(ng[0], ng[1], 14), true);
-    place((small ? '太陽系北' : '太陽系的北邊') + toYou(ne), 13, '#ffd166', around(ne[0], ne[1], 14), true);
-    const along = (sign) => [1.5, 1.3, 1.1].flatMap(k => { const [x, y] = P(add(SUNP, E1, sign * ECL_R * k)); return [[x, y - 12], [x, y + 12]]; });
-    place(small ? '→ 人馬座' : '→ 人馬座（銀河中心）', 12, '#ffffff', along(1), false);
-    place('約 60°', 12, '#ffffff', [[mid[0], mid[1]], ...around(mid[0], mid[1], 11)], false);
-    const rim = (f, r) => [250, 300, 200, 340, 160, 20, 120, 60].map(d => { const [x, y] = P(f(r, d * DEG)); return [x, y + 12]; });
-    place('銀河面（銀河系的盤面）', 13, '#a9c2ff', rim(onGal, 16), false);
-    place('黃道面', 12, '#ffd166', rim(onEcl, ECL_R), false);
-  }
+
+    function camConfigFor(mode) {
+      if (mode === 'near') return { cx: SUNP[0], cy: SUNP[1], zoom: 1.0 };
+      return { cx: 0, cy: 0, zoom: 0.42 };
+    }
+
+    function updateLiveTip() {
+      const elDeg = Math.round(st.el / DEG);
+      let msg = '';
+      if (st.season === 'summer') {
+        msg = '☀️ 現在是 6 月夏天：地球躲在太陽和銀河中心中間，地球「背對太陽的夜晚」剛好正對著銀河中心（人馬座），所以夏天晚上銀河最亮！';
+      } else if (st.season === 'winter') {
+        msg = '❄️ 現在是 12 月冬天：太陽擋在地球和銀河中心中間，銀河中心跑到白天的天空被陽光蓋住了；夜晚背對太陽時只能看到淡淡的銀河外緣。';
+      } else if (Math.abs(elDeg - 2) <= 5) {
+        msg = '📐 側面看 60° 夾角：藍色銀河面與黃色黃道面都變成一條線，可以清楚看見兩個大平面斜斜交叉了約 60°！';
+      } else if (elDeg >= 78) {
+        msg = '🦅 從銀河系北邊往下看：銀河系正在順時針轉動（藍色箭頭），而斜斜的黃道面看起來縮成比較窄的橢圓。';
+      } else if (Math.abs(elDeg - 30) <= 6 && Math.abs(((st.az / DEG) % 360 + 360) % 360 - 83.62) < 12) {
+        msg = '🧭 從太陽系北邊往下看：黃道面變成正圓形，行星正沿著黃色箭頭「逆時針」繞著太陽公轉！';
+      } else if (st.scaleMode === 'far') {
+        msg = '🌌 全景模式：太陽系位在距離銀河中心 2 萬 6 千光年的獵戶臂上（黃色圓盤放大約一千萬倍示意），藍色外圈箭頭標示銀河順時針轉動方向。';
+      } else {
+        msg = '🔍 近看交叉模式：藍色格子是太陽附近的局部銀河面，黃色圓盤是斜插過去的黃道面。試著直接拖曳畫面，或點選「6 月夏天 / 12 月冬天」觀察夜晚視線！';
+      }
+      $('#liveTipTxt').textContent = msg;
+    }
+
+    function syncUI() {
+      document.querySelectorAll('#planeScaleGroup button').forEach(b => b.classList.toggle('on', b.dataset.scale === st.scaleMode));
+      document.querySelectorAll('#seasonGroup button').forEach(b => b.classList.toggle('on', b.dataset.season === st.season));
+      $('#pPlay').textContent = st.play ? '⏸ 暫停動畫' : '▶ 播放動畫';
+      $('#pSpin').checked = st.spin;
+      updateLiveTip();
+    }
+
+    function draw() {
+      const { ctx, w, h } = fitCv(cv);
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#03050d';
+      ctx.fillRect(0, 0, w, h);
+
+      const eclR = 2.5 + (4.6 - 2.5) * Math.max(0, Math.min(1, (st.zoom - 0.42) / (1.0 - 0.42)));
+      const baseScale = Math.min(w * 0.45, h * 0.60) / 7.6;
+      const s = baseScale * st.zoom;
+      const cx = w * 0.5, cy = h * 0.52;
+
+      const ca = Math.cos(st.az), sa = Math.sin(st.az);
+      const se = Math.sin(st.el), ce = Math.cos(st.el);
+      const camZ = se;
+
+      const P = ([x, y, z]) => {
+        const dx = x - st.camCx, dy = y - st.camCy;
+        const X = dx * ca - dy * sa;
+        const Y = dx * sa + dy * ca;
+        return [cx + s * X, cy - s * (Y * se + z * ce)];
+      };
+
+      const poly = (pts, fill, stroke, lw = 1, dash) => {
+        if (!pts.length) return;
+        ctx.beginPath();
+        pts.forEach((q, k) => { const [px, py] = P(q); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+        if (fill) { ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) {
+          ctx.setLineDash(dash || []);
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lw;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      };
+
+      const arrow3D = (from, v, len, col, lw = 2.4, head = 10) => {
+        const [x0, y0] = P(from), [x1, y1] = P(add(from, v, len));
+        const L = Math.hypot(x1 - x0, y1 - y0);
+        if (L < 4) return [x1, y1];
+        const a = Math.atan2(y1 - y0, x1 - x0);
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x1 - head * Math.cos(a - 0.42), y1 - head * Math.sin(a - 0.42));
+        ctx.lineTo(x1 - head * Math.cos(a + 0.42), y1 - head * Math.sin(a + 0.42));
+        ctx.closePath(); ctx.fill();
+        return [x1, y1];
+      };
+
+      const arrowArc = (f, r, t0, t1, col, lw = 2.8, head = 10) => {
+        const pts = [];
+        for (let k = 0; k <= 32; k++) pts.push(f(r, t0 + (t1 - t0) * k / 32));
+        poly(pts, null, col, lw);
+        const [x1, y1] = P(f(r, t1));
+        const [x0, y0] = P(f(r, t1 - (t1 - t0) * 0.06));
+        if (Math.hypot(x1 - x0, y1 - y0) > 2) {
+          const a = Math.atan2(y1 - y0, x1 - x0);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x1 - head * Math.cos(a - 0.45), y1 - head * Math.sin(a - 0.45));
+          ctx.lineTo(x1 - head * Math.cos(a + 0.45), y1 - head * Math.sin(a + 0.45));
+          ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+        }
+      };
+
+      const N = 72, halfBelow = [], halfAbove = [];
+      for (let k = 0; k < N; k++) {
+        const t0 = (k / N) * TAU, t1 = ((k + 1) / N) * TAU;
+        const tri = [SUNP, onEcl(eclR, t0), onEcl(eclR, t1)];
+        const avgZ = (tri[1][2] + tri[2][2]) * 0.5;
+        (avgZ < 0 ? halfBelow : halfAbove).push(tri);
+      }
+
+      const earthT = st.season === 'summer' ? 0 : (st.season === 'winter' ? Math.PI : 0.7 + TAU * st.tt / 6.5);
+      const planets = [
+        { name: 'venus', q: onEcl(eclR * 0.36, 1.8 + TAU * st.tt / 3.8), col: '#f59e0b', rad: 3.6 },
+        { name: 'earth', q: onEcl(eclR * 0.62, earthT), col: '#38bdf8', rad: st.season === 'orbit' ? 5.2 : 6.8, isEarth: true },
+        { name: 'mars', q: onEcl(eclR * 0.86, 4.1 + TAU * st.tt / 11.0), col: '#f87171', rad: 4.0 }
+      ];
+
+      const drawPlanet = (pt, alpha) => {
+        const [px, py] = P(pt.q);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        if (pt.isEarth && st.season !== 'orbit') {
+          const [sx0, sy0] = P(SUNP);
+          const dirA = Math.atan2(sy0 - py, sx0 - px);
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.arc(px, py, pt.rad, 0, TAU); ctx.fill();
+          ctx.fillStyle = '#60a5fa';
+          ctx.beginPath(); ctx.arc(px, py, pt.rad, dirA - Math.PI * 0.5, dirA + Math.PI * 0.5); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(px, py, pt.rad, 0, TAU); ctx.stroke();
+        } else {
+          ctx.fillStyle = pt.col;
+          ctx.beginPath(); ctx.arc(px, py, pt.rad, 0, TAU); ctx.fill();
+        }
+        ctx.restore();
+      };
+
+      const drawSightCone = alpha => {
+        if (st.season === 'orbit') return;
+        const earthPos = planets[1].q;
+        const sightDir = st.season === 'summer' ? E1 : [-E1[0], -E1[1], -E1[2]];
+        const coneLen = st.scaleMode === 'near' ? 4.4 : 6.0;
+        const sideVec = E2;
+        const p0 = P(earthPos);
+        const pL = P(add(add(earthPos, sightDir, coneLen), sideVec, coneLen * 0.28));
+        const pR = P(add(add(earthPos, sightDir, coneLen), sideVec, -coneLen * 0.28));
+        const pMid = P(add(earthPos, sightDir, coneLen));
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const cg = ctx.createLinearGradient(p0[0], p0[1], pMid[0], pMid[1]);
+        cg.addColorStop(0, st.season === 'summer' ? 'rgba(56,189,248,0.52)' : 'rgba(148,163,184,0.38)');
+        cg.addColorStop(1, 'rgba(56,189,248,0.02)');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.moveTo(p0[0], p0[1]);
+        ctx.lineTo(pL[0], pL[1]);
+        ctx.lineTo(pR[0], pR[1]);
+        ctx.closePath();
+        ctx.fill();
+
+        if (st.season === 'winter') {
+          ctx.strokeStyle = 'rgba(251,146,60,0.85)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(p0[0], p0[1]);
+          const endW = P(add(SUNP, E1, eclR * 1.15));
+          ctx.lineTo(endW[0], endW[1]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        ctx.restore();
+      };
+
+      const drawGalacticPlane = () => {
+        if (st.zoom < 0.72) {
+          const disk = [];
+          for (let k = 0; k <= 120; k++) disk.push(onGal(16, (k / 120) * TAU));
+          poly(disk, 'rgba(65,100,210,0.22)', 'rgba(150,185,255,0.62)', 1.5);
+
+          const [gx, gy] = P([0, 0, 0]);
+          const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, s * 4.5);
+          gr.addColorStop(0, 'rgba(255,228,175,0.82)');
+          gr.addColorStop(0.42, 'rgba(255,200,130,0.28)');
+          gr.addColorStop(1, 'rgba(255,200,130,0)');
+          ctx.save();
+          ctx.translate(gx, gy);
+          ctx.scale(1, Math.max(0.14, Math.abs(se)));
+          ctx.translate(-gx, -gy);
+          ctx.fillStyle = gr;
+          ctx.beginPath(); ctx.arc(gx, gy, s * 4.5, 0, TAU); ctx.fill();
+          ctx.restore();
+
+          for (const arm of ARMS) {
+            const pts = [];
+            for (let r = 2.8; r <= 15.5; r *= 1.03) {
+              const th = SUN_TH + Math.log(r / arm.R) / PITCH;
+              pts.push(onGal(r, th));
+            }
+            poly(pts, null, 'rgba(170,195,255,0.18)', 7);
+            poly(pts, null, 'rgba(200,220,255,0.58)', 1.6);
+          }
+          const spur = [];
+          for (let k = 0; k <= 20; k++) {
+            const th = SUN_TH - 0.3 + 0.6 * k / 20;
+            spur.push(onGal(8.25 * Math.exp(Math.tan(14 * DEG) * (th - SUN_TH)), th));
+          }
+          poly(spur, null, 'rgba(255,209,102,0.25)', 7);
+          poly(spur, null, 'rgba(255,220,150,0.8)', 1.8);
+
+          arrowArc(onGal, 14.2, 150 * DEG, 100 * DEG, '#8fb0ff', 3, 11);
+          poly([SUNP, [0, -0.6, 0]], null, 'rgba(255,255,255,0.38)', 1.2, [3, 4]);
+        } else {
+          const localR = 7.2;
+          const disk = [];
+          for (let k = 0; k <= 96; k++) {
+            const a = (k / 96) * TAU;
+            disk.push([SUNP[0] + localR * Math.cos(a), SUNP[1] + localR * Math.sin(a), 0]);
+          }
+          poly(disk, 'rgba(65,105,215,0.20)', 'rgba(147,197,253,0.58)', 1.6);
+
+          for (let g = -5; g <= 5; g += 2.5) {
+            const len = Math.sqrt(Math.max(0, localR * localR - g * g));
+            poly([[SUNP[0] + g, SUNP[1] - len, 0], [SUNP[0] + g, SUNP[1] + len, 0]], null, 'rgba(147,197,253,0.16)', 1);
+            poly([[SUNP[0] - len, SUNP[1] + g, 0], [SUNP[0] + len, SUNP[1] + g, 0]], null, 'rgba(147,197,253,0.16)', 1);
+          }
+
+          const spur = [];
+          for (let k = 0; k <= 28; k++) {
+            const th = SUN_TH - 0.55 + 1.1 * k / 28;
+            spur.push(onGal(8.25 * Math.exp(Math.tan(14 * DEG) * (th - SUN_TH)), th));
+          }
+          poly(spur, null, 'rgba(147,197,253,0.25)', 12);
+
+          arrow3D(add(SUNP, [0, 3.8, 0]), [0, 1, 0], 3.0, '#93c5fd', 2.4, 10);
+        }
+      };
+
+      const drawEclipticHalf = (tris, alphaFill) => {
+        for (const t of tris) poly(t, `rgba(255,209,102,${alphaFill})`);
+      };
+
+      const backTris = camZ >= 0 ? halfBelow : halfAbove;
+      const frontTris = camZ >= 0 ? halfAbove : halfBelow;
+      const isBack = q => (camZ >= 0 ? q[2] < 0 : q[2] >= 0);
+
+      drawEclipticHalf(backTris, 0.16);
+      for (const pt of planets) if (isBack(pt.q)) drawPlanet(pt, 0.45);
+      if (st.season !== 'orbit' && isBack(planets[1].q)) drawSightCone(0.45);
+
+      drawGalacticPlane();
+
+      drawEclipticHalf(frontTris, 0.28);
+      const eRing = [];
+      for (let k = 0; k <= 72; k++) eRing.push(onEcl(eclR, (k / 72) * TAU));
+      poly(eRing, null, 'rgba(255,209,102,0.92)', 1.8);
+      for (const rk of [0.36, 0.62, 0.86]) {
+        const rr = [];
+        for (let m = 0; m <= 48; m++) rr.push(onEcl(eclR * rk, (m / 48) * TAU));
+        poly(rr, null, 'rgba(255,209,102,0.26)', 1);
+      }
+      arrowArc(onEcl, eclR * 0.74, 125 * DEG, 205 * DEG, '#ffd166', 2.6, 9.5);
+      for (const pt of planets) if (!isBack(pt.q)) drawPlanet(pt, 1);
+      if (st.season !== 'orbit' && !isBack(planets[1].q)) drawSightCone(0.95);
+
+      const na = add(SUNP, E1, eclR * 1.42), nb = add(SUNP, E1, -eclR * 1.42);
+      poly([nb, na], null, 'rgba(255,255,255,0.92)', 1.8, [6, 5]);
+
+      const nLen = st.zoom >= 0.72 ? 3.9 : 5.2;
+      const ng = arrow3D(SUNP, [0, 0, 1], nLen, '#8fb0ff', 2.6, 10);
+      const ne = arrow3D(SUNP, NEP, nLen, '#ffd166', 2.6, 10);
+      const arcPts = [];
+      const arcR = st.zoom >= 0.72 ? 1.7 : 2.1;
+      for (let k = 0; k <= 30; k++) {
+        const f = k / 30;
+        arcPts.push(add(SUNP, norm([NEP[0] * f, NEP[1] * f, 1 - f + NEP[2] * f]), arcR));
+      }
+      poly(arcPts, null, '#ffffff', 1.6);
+      const midArc = P(add(SUNP, norm([NEP[0], NEP[1], 1 + NEP[2]]), arcR + 0.75));
+
+      const [sx, sy] = P(SUNP);
+      ctx.beginPath(); ctx.arc(sx, sy, 5.5, 0, TAU); ctx.fillStyle = '#ffd166'; ctx.fill();
+      ctx.strokeStyle = '#03050d'; ctx.lineWidth = 1.5; ctx.stroke();
+
+      let gx = -999, gy = -999;
+      if (st.zoom < 0.72) {
+        [gx, gy] = P([0, 0, 0]);
+        ctx.beginPath(); ctx.arc(gx, gy, 3.5, 0, TAU); ctx.fillStyle = '#ffffff'; ctx.fill();
+      }
+
+      const modeTag = st.scaleMode === 'near' ? '🔍 近看交叉（以太陽為中心）' : '🌌 銀河全景（太陽在獵戶臂上）';
+      strokeTxt(ctx, modeTag, 14, 19, '#aab3dc', `13px ${FONT}`, 'left');
+      strokeTxt(ctx, '🖱️ 拖曳旋轉｜🔵 銀河面　🟡 黃道面', w - 14, 19, '#cbd5e1', `12.5px ${FONT}`, 'right');
+
+      const placed = [
+        { x1: 0, y1: 0, x2: w, y2: 34 },
+        { x1: sx - 10, y1: sy - 10, x2: sx + 10, y2: sy + 10 }
+      ];
+      if (st.zoom < 0.72) placed.push({ x1: gx - 8, y1: gy - 8, x2: gx + 8, y2: gy + 8 });
+
+      const free = b => (
+        b.x1 >= 6 && b.x2 <= w - 6 && b.y1 >= 34 && b.y2 <= h - 8 &&
+        !placed.some(o => b.x1 < o.x2 + 2 && b.x2 > o.x1 - 2 && b.y1 < o.y2 + 2 && b.y2 > o.y1 - 2)
+      );
+
+      const place = (txt, sz, col, cands, must = false) => {
+        ctx.font = `bold ${sz}px ${FONT}`;
+        const tw = ctx.measureText(txt).width + 6, th = sz + 5;
+        const makeBox = ([x, y]) => ({ x1: x - tw * 0.5, y1: y - th * 0.5, x2: x + tw * 0.5, y2: y + th * 0.5 });
+        let pt = cands.find(q => free(makeBox(q)));
+        if (!pt && must) {
+          pt = cands.find(q => { const b = makeBox(q); return b.x1 >= 6 && b.x2 <= w - 6 && b.y1 >= 34 && b.y2 <= h - 8; });
+        }
+        if (!pt) return;
+        placed.push(makeBox(pt));
+        strokeTxt(ctx, txt, pt[0], pt[1], col, `bold ${sz}px ${FONT}`);
+      };
+
+      const ring8 = (x, y, d) => [
+        [x, y - d], [x, y + d], [x + d * 2.1, y], [x - d * 2.1, y],
+        [x + d * 1.5, y - d], [x - d * 1.5, y - d], [x + d * 1.5, y + d], [x - d * 1.5, y + d]
+      ];
+      const around = (x, y, d) => [...ring8(x, y, d), ...ring8(x, y, d * 1.9), ...ring8(x, y, d * 2.8)];
+
+      const small = w < 560;
+      const [ex, ey] = P(planets[1].q);
+      if (st.season !== 'orbit') {
+        placed.push({ x1: ex - 9, y1: ey - 9, x2: ex + 9, y2: ey + 9 });
+        const eTxt = st.season === 'summer' ? '🌍 6月地球（夜對銀心）' : '🌍 12月地球（太陽擋銀心）';
+        place(eTxt, 12.5, '#7dd3fc', around(ex, ey, 18), true);
+      }
+
+      place('☀️ 太陽', 12.5, '#ffd166', around(sx, sy, 16), true);
+      if (st.zoom < 0.72) place('銀河中心', 13, '#ffffff', around(gx, gy, 15), true);
+
+      const ngSame = Math.hypot(ng[0] - sx, ng[1] - sy) < 20;
+      const neSame = Math.hypot(ne[0] - sx, ne[1] - sy) < 20;
+      place((small ? '銀河北' : '銀河系的北邊') + (ngSame ? '（朝你）' : ''), 12.5, '#a9c2ff', around(ng[0], ng[1], 15), true);
+      place((small ? '太陽系北' : '太陽系的北邊') + (neSame ? '（朝你）' : ''), 12.5, '#ffd166', around(ne[0], ne[1], 15), true);
+
+      place('約 60°', 12, '#ffffff', [[midArc[0], midArc[1]], ...around(midArc[0], midArc[1], 12)], false);
+
+      if (st.zoom >= 0.72) {
+        const gTip = P(add(SUNP, [0, 6.9, 0]));
+        place('↑ 往銀河中心（2.6萬光年）', 12, '#93c5fd', around(gTip[0], gTip[1], 14), false);
+      }
+
+      const galCenterPt = st.zoom >= 0.72 ? [SUNP[0], SUNP[1], 0] : [0, 0, 0];
+      const galRimR = st.zoom >= 0.72 ? 7.2 : 16;
+      const galCands = [250, 300, 200, 340, 160, 20, 120, 60].map(d => {
+        const a = d * DEG;
+        const [px, py] = P([galCenterPt[0] + galRimR * Math.cos(a), galCenterPt[1] + galRimR * Math.sin(a), 0]);
+        return [px, py + 12];
+      });
+      place('銀河面（盤面）', 12.5, '#a9c2ff', galCands, false);
+
+      const eclCands = [230, 310, 140, 40, 270, 90].map(d => {
+        const [px, py] = P(onEcl(eclR, d * DEG));
+        return [px, py + 12];
+      });
+      place('黃道面', 12.5, '#ffd166', eclCands, false);
+
+      const sagPt = P(add(SUNP, E1, eclR * 1.38));
+      place('→ 往人馬座方向', 11.5, '#e2e8f0', around(sagPt[0], sagPt[1], 12), false);
+    }
+
+    function setScale(mode, instant = false) {
+      st.scaleMode = mode;
+      const cfg = camConfigFor(mode);
+      st.targetCx = cfg.cx;
+      st.targetCy = cfg.cy;
+      st.targetZoom = cfg.zoom;
+      if (instant) {
+        st.camCx = cfg.cx;
+        st.camCy = cfg.cy;
+        st.zoom = cfg.zoom;
+      }
+      syncUI();
+      draw();
+    }
+
+    function setView(azDeg, elDeg, instant = false) {
+      st.targetAz = azDeg * DEG;
+      st.targetEl = Math.max(-25 * DEG, Math.min(89 * DEG, elDeg * DEG));
+      if (instant) {
+        st.az = st.targetAz;
+        st.el = st.targetEl;
+      }
+      document.querySelectorAll('#planes [data-view]').forEach(b => {
+        const [a, e] = b.dataset.view.split(',').map(Number);
+        b.classList.toggle('on', Math.abs(a - azDeg) < 0.5 && Math.abs(e - elDeg) < 0.5);
+      });
+      syncUI();
+      draw();
+    }
+
+    function setSeason(season) {
+      st.season = season;
+      syncUI();
+      draw();
+    }
+
+    function step(dt) {
+      let dirty = false;
+      if (st.play) {
+        st.tt += dt;
+        dirty = true;
+      }
+      if (st.spin && !st.dragging) {
+        st.targetAz -= dt * 10 * DEG;
+        st.az = st.targetAz;
+        dirty = true;
+      }
+
+      const k = Math.min(1, dt * 8);
+      if (Math.abs(st.camCx - st.targetCx) > 0.01 || Math.abs(st.camCy - st.targetCy) > 0.01 || Math.abs(st.zoom - st.targetZoom) > 0.002) {
+        st.camCx += (st.targetCx - st.camCx) * k;
+        st.camCy += (st.targetCy - st.camCy) * k;
+        st.zoom += (st.targetZoom - st.zoom) * k;
+        dirty = true;
+      } else {
+        st.camCx = st.targetCx; st.camCy = st.targetCy; st.zoom = st.targetZoom;
+      }
+
+      const dAz = Math.atan2(Math.sin(st.targetAz - st.az), Math.cos(st.targetAz - st.az));
+      const dEl = st.targetEl - st.el;
+      if (!st.dragging && (Math.abs(dAz) > 0.002 || Math.abs(dEl) > 0.002)) {
+        st.az += dAz * k;
+        st.el += dEl * k;
+        dirty = true;
+      } else if (!st.dragging) {
+        st.az = st.targetAz; st.el = st.targetEl;
+      }
+
+      if (dirty) draw();
+    }
+
+    cv.addEventListener('pointerdown', e => {
+      st.dragging = true;
+      st.lastX = e.clientX;
+      st.lastY = e.clientY;
+      cv.setPointerCapture(e.pointerId);
+      document.querySelectorAll('#planes [data-view]').forEach(b => b.classList.remove('on'));
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!st.dragging) return;
+      const dx = e.clientX - st.lastX, dy = e.clientY - st.lastY;
+      st.lastX = e.clientX; st.lastY = e.clientY;
+      st.az -= dx * 0.009;
+      st.el = Math.max(-25 * DEG, Math.min(89 * DEG, st.el + dy * 0.009));
+      st.targetAz = st.az;
+      st.targetEl = st.el;
+      updateLiveTip();
+      draw();
+    });
+    const endDrag = () => { st.dragging = false; };
+    cv.addEventListener('pointerup', endDrag);
+    cv.addEventListener('pointercancel', endDrag);
+
+    document.querySelectorAll('#planeScaleGroup button').forEach(b => {
+      b.addEventListener('click', () => setScale(b.dataset.scale));
+    });
+    document.querySelectorAll('#planes [data-view]').forEach(b => {
+      b.addEventListener('click', () => {
+        const [a, e] = b.dataset.view.split(',').map(Number);
+        setView(a, e);
+      });
+    });
+    document.querySelectorAll('#seasonGroup button').forEach(b => {
+      b.addEventListener('click', () => setSeason(b.dataset.season));
+    });
+    $('#pPlay').addEventListener('click', () => { st.play = !st.play; syncUI(); draw(); });
+    $('#pSpin').addEventListener('change', e => { st.spin = e.target.checked; syncUI(); });
+
+    syncUI();
+    draw();
+
+    return {
+      cv, st, NEP, E1, E2,
+      setScale, setView, setSeason, draw, step,
+      getGeometryInfo() {
+        const dot = NEP[2];
+        const angleDeg = Math.acos(Math.max(-1, Math.min(1, dot))) / DEG;
+        return { angleDeg, E1: E1.slice(), NEP: NEP.slice() };
+      }
+    };
+  })();
 
   // ---------- 動畫迴圈 ----------
   let last = performance.now();
@@ -962,13 +1436,13 @@
     stepSky(dt);
     if (isVis(sky.cv) && sky.dirty) drawSky();
     if (isVis(bh.cv)) drawBH(dt);
-    if (isVis(pl.cv)) drawPlanes(dt);
+    if (isVis(PL.cv)) PL.step(dt);
     $('#gRead').textContent = `經過 ${gal.t ? fmtYears(gal.t) : '0 年'}｜太陽繞了 ${(gal.t / GAL_YEAR).toFixed(2)} 圈`;
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
   // 給測試用
-  window.__mw = { gal, drawGalaxy, sky, drawSky, syncSkyUI, pl, drawPlanes };
+  window.__mw = { gal, drawGalaxy, sky, drawSky, syncSkyUI, pl: PL.st, drawPlanes: PL.draw, PL };
 })();
 </script>
 </body>
